@@ -92,6 +92,9 @@ window.PuniBlast = window.PuniBlast || {};
       gems: 20, // あと10こで最初のガチャができる！
       stars: 0, // むずかしいチャレンジで貯まるプレミアムスター
       perfectTickets: 0, // ノーミスクリア専用チケット
+      gachaTickets: 0, // 🎟️ 通常ガチャ無料チケット（ハイスコア報酬）
+      rareTickets: 0, // 🎫 レア確定チケット（SR以上100%確定！）
+      highProbTickets: 0, // ✨🌈 超高確率スペシャルチケット（レインボー・限定・超プレミアム！）
       perfectClears: 0, // 対象ステージでのノーミス達成回数（おへや拡張）
       claimedStagePerfect: {},
       roomSize: 6,

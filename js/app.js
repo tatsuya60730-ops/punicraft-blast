@@ -183,6 +183,17 @@ window.PuniBlast = window.PuniBlast || {};
     $('home-mastered').textContent = `${tot.mastered} / ${tot.total}`;
     $('home-best-score').textContent = (state.bestScore || 0).toLocaleString();
     $('home-tickets').textContent = `${state.perfectTickets || 0}まい`;
+    if ($('home-gacha-tickets')) $('home-gacha-tickets').textContent = state.gachaTickets || 0;
+    if ($('home-rare-tickets')) $('home-rare-tickets').textContent = state.rareTickets || 0;
+    if ($('home-high-tickets')) $('home-high-tickets').textContent = state.highProbTickets || 0;
+    const gachaShortcut = $('home-gacha-shortcut');
+    if (gachaShortcut) {
+      if ((state.gachaTickets || 0) > 0) {
+        gachaShortcut.innerHTML = `🎁 宝箱ガチャをひく <span class="badge-inline">🎟️チケ無料(${state.gachaTickets})</span>`;
+      } else {
+        gachaShortcut.innerHTML = `🎁 宝箱ガチャをひく <span class="badge-inline">💎30</span>`;
+      }
+    }
 
     const selGrade = state.selectedGrade !== undefined ? state.selectedGrade : 1;
     const isAllGrades = selGrade === 0;
@@ -253,19 +264,17 @@ window.PuniBlast = window.PuniBlast || {};
         icon: '🌈',
         title: isAllGrades ? '1〜6年 全教科ブラスト' : `${gTheme.name} 全教科ブラスト`,
         desc: isAllGrades
-          ? '小学1〜6年の 全5教科・全54単元からランダム出題！ 5ライン＆4クエスト'
+          ? '小学1〜6年の 全5教科・全54単元からランダム出題！ ハイスコアでスペシャルチケGET'
           : `${gTheme.name}の 全5教科（さんすう・こくご・${isLower ? 'せいかつ' : 'りか'}・しゃかい・えいご）ミックス！`,
         badge: '🏆ノーミス対象',
         accent: '#FF7EB3',
         config: {
-          mode: 'stage',
+          mode: 'endless',
           stageKey: `g${selGrade}_all`,
           title: `${gTheme.icon} ${gTheme.short} 全教科ブラスト`,
           grade: selGrade,
           subject: 'all',
           randomUniform: true,
-          targetLines: 5,
-          targetQuests: 4,
           eligibleNoMiss: true,
           hard: false
         }
@@ -285,14 +294,12 @@ window.PuniBlast = window.PuniBlast || {};
           const subj = App.Curriculum.SUBJECTS[picked.subject];
           showToast(`🎲 ルーレット結果：${picked.grade}年 ${subj.name}「${picked.title}」！`);
           startBlastSession({
-            mode: 'stage',
+            mode: 'endless',
             stageKey: `rand_${picked.id}`,
             title: `🎲 ${picked.grade}年 ${picked.icon} ${picked.title}`,
             grade: picked.grade,
             subject: picked.subject,
             unitId: picked.id,
-            targetLines: 4,
-            targetQuests: 4,
             eligibleNoMiss: false,
             hard: false
           });
@@ -454,23 +461,21 @@ window.PuniBlast = window.PuniBlast || {};
       modesGrid.appendChild(card);
     }
 
-    // 🔥 むずかしい チャレンジ（4種：スピード／頭脳逆算／全学年マスター／エンドレス）
+    // 🔥 むずかしい チャレンジ（3種：スピード／頭脳逆算／全学年マスター — 全コースゲームオーバーまでハイスコア挑戦！）
     const hards = [
       {
         icon: '⚡',
         title: `スピード 総合チャレンジ（${gTheme.short}）`,
-        desc: '1問12びょうタイマー＆全教科ランダム！ 6ライン＆5クエストで🌟GET！',
-        badge: '🌟+1 / 🏆対象',
+        desc: '1問12びょうタイマー＆全教科ランダム！ 1,000点〜🌟、高スコアで🎫レア確定＆🌈高確率チケ！',
+        badge: '🌟報酬 / 🏆対象',
         config: {
-          mode: 'stage',
+          mode: 'endless',
           stageKey: `hard_speed_g${selGrade}`,
           title: `⚡ ${gTheme.short} スピード総合`,
           grade: selGrade,
           subject: 'all',
           randomUniform: true,
           timeLimitSec: 12,
-          targetLines: 6,
-          targetQuests: 5,
           eligibleNoMiss: true,
           hard: true
         }
@@ -478,17 +483,15 @@ window.PuniBlast = window.PuniBlast || {};
       {
         icon: '🧩',
         title: `頭脳パズル＆逆算マスター（${gTheme.short}）`,
-        desc: '大きめブロック多め＆むずかしめ応用問題！ 6ライン＆5クエストで🌟GET！',
-        badge: '🌟+1 / 🏆対象',
+        desc: '大きめブロック多め＆むずかしめ応用問題！ 限界までスコアを伸ばして🌟＆スペシャルチケGET！',
+        badge: '🌟報酬 / 🏆対象',
         config: {
-          mode: 'stage',
+          mode: 'endless',
           stageKey: `hard_brain_g${selGrade}`,
           title: `🧩 ${gTheme.short} 頭脳マスター`,
           grade: selGrade,
           subject: 'all',
           randomUniform: true,
-          targetLines: 6,
-          targetQuests: 5,
           eligibleNoMiss: true,
           hard: true
         }
@@ -496,35 +499,15 @@ window.PuniBlast = window.PuniBlast || {};
       {
         icon: '👑',
         title: '1〜6年 全教科・全54単元マスター',
-        desc: '全学年・全5教科から完全ランダム出題の総まとめ！ 7ライン＆6クエストで🌟GET！',
+        desc: `全学年・全5教科の限界ハイスコア挑戦！（最高 ${(state.bestEndlessScore || 0).toLocaleString()}点） 高スコアで豪華チケ量産！`,
         badge: '👑 総まとめ / 🏆対象',
         config: {
-          mode: 'stage',
+          mode: 'endless',
           stageKey: 'hard_all_grades_master',
           title: '👑 1〜6年 全教科マスター',
           grade: 0,
           subject: 'all',
           randomUniform: true,
-          targetLines: 7,
-          targetQuests: 6,
-          eligibleNoMiss: true,
-          hard: true
-        }
-      },
-      {
-        icon: '♾️',
-        title: `エンドレス 総合ハイスコア（${gTheme.short}）`,
-        desc: `最高記録 ${(state.bestEndlessScore || 0).toLocaleString()}点！ 1,200点以上で🌟、2,200点＆ミス0で🏆ゲット！`,
-        badge: '♾️ 限界ちょうせん',
-        config: {
-          mode: 'endless',
-          stageKey: `hard_endless_g${selGrade}`,
-          title: `♾️ ${gTheme.short} エンドレス`,
-          grade: selGrade,
-          subject: 'all',
-          randomUniform: true,
-          targetLines: 0,
-          targetQuests: 0,
           eligibleNoMiss: true,
           hard: true
         }
@@ -585,7 +568,11 @@ window.PuniBlast = window.PuniBlast || {};
       starsCollected: 0,
       recentQuestions: [],
       ended: false,
-      pendingNoMovesAfterQuest: false
+      pendingNoMovesAfterQuest: false,
+      lastDiffLevel: 1,
+      announcedGachaTk: 0,
+      announcedRareTk: 0,
+      announcedHighTk: 0
     };
 
     $('game-mode-title').textContent = config.title || '💥 ブロックブラスト';
@@ -597,26 +584,90 @@ window.PuniBlast = window.PuniBlast || {};
     updateSessionHUD();
   }
 
+  // スコアに応じたリアルタイム獲得報酬を計算
+  function computeRunRewards(score, lines, questsCorrect, questsWrong, rescueUsed, cfg, starsCollected) {
+    const hasActivity = score > 0 || questsCorrect > 0 || lines > 0;
+    const gems = hasActivity
+      ? Math.max(4, Math.floor(score / 45) + lines * 2 + questsCorrect * 3 + starsCollected * 2 + (cfg.hard ? 6 : 0))
+      : 0;
+    const gachaTickets = Math.floor(score / 700);
+    const rareTickets = score >= 1500 ? 1 + Math.floor((score - 1500) / 2000) : 0;
+    const highProbTickets = score >= 2800 ? 1 + Math.floor((score - 2800) / 2800) : 0;
+    const stars = cfg.hard
+      ? (score >= 4500 ? 3 : score >= 2500 ? 2 : score >= 1000 ? 1 : 0)
+      : 0;
+    const isNoMiss = !!(cfg.eligibleNoMiss && score >= 1200 && questsCorrect >= 3 && questsWrong === 0 && !rescueUsed);
+    return { gems, gachaTickets, rareTickets, highProbTickets, stars, isNoMiss };
+  }
+
+  // 次のチケット報酬マイルストーンを計算
+  function getNextMilestone(score) {
+    const nextGacha = (Math.floor(score / 700) + 1) * 700;
+    const nextRare = score < 1500 ? 1500 : 1500 + (Math.floor((score - 1500) / 2000) + 1) * 2000;
+    const nextHigh = (Math.floor(score / 2800) + 1) * 2800;
+    const candidates = [
+      { target: nextGacha, label: '🎟️ガチャチケ', prev: nextGacha - 700 },
+      { target: nextRare, label: '🎫レア確定チケ', prev: nextRare === 1500 ? 0 : nextRare - 2000 },
+      { target: nextHigh, label: '🌈高確率チケ', prev: nextHigh - 2800 }
+    ];
+    candidates.sort((a, b) => a.target - b.target);
+    const top = candidates[0];
+    const span = Math.max(1, top.target - top.prev);
+    const pct = Math.max(0, Math.min(100, Math.round(((score - top.prev) / span) * 100)));
+    return {
+      target: top.target,
+      remain: Math.max(0, top.target - score),
+      label: top.label,
+      pct
+    };
+  }
+
   function updateSessionHUD() {
     if (!session || !blastGame) return;
     const st = blastGame.getStats();
     const cfg = session.config;
+    const diff = App.Curriculum.getDifficultyInfo(st.score);
 
     $('game-score').textContent = st.score.toLocaleString();
     $('game-combo-text').textContent = st.combo;
     $('game-combo-pill').classList.toggle('hot', st.combo >= 2);
 
-    if (cfg.mode === 'endless') {
-      $('goal-lines-text').textContent = `${st.linesCleared}れつ`;
-      $('goal-quests-text').textContent = `${session.questsCorrect}もん`;
-      $('goal-lines-pill').classList.remove('achieved');
-      $('goal-quests-pill').classList.remove('achieved');
-    } else {
-      $('goal-lines-text').textContent = `${Math.min(st.linesCleared, cfg.targetLines)} / ${cfg.targetLines}`;
-      $('goal-quests-text').textContent = `${Math.min(session.questsCorrect, cfg.targetQuests)} / ${cfg.targetQuests}`;
-      $('goal-lines-pill').classList.toggle('achieved', st.linesCleared >= cfg.targetLines);
-      $('goal-quests-pill').classList.toggle('achieved', session.questsCorrect >= cfg.targetQuests);
+    $('goal-lines-text').textContent = `${st.linesCleared}れつ`;
+    $('goal-quests-text').textContent = `${session.questsCorrect}もん (${diff.label.split(' ')[1]})`;
+    $('goal-lines-pill').classList.toggle('achieved', st.linesCleared >= 5);
+    $('goal-quests-pill').classList.toggle('achieved', diff.level >= 3);
+
+    // 獲得予定ごほうび＆次のマイルストーンバー更新
+    const rew = computeRunRewards(st.score, st.linesCleared, session.questsCorrect, session.questsWrong, session.rescueUsed, cfg, session.starsCollected);
+    const parts = [`💎${rew.gems}`];
+    if (rew.gachaTickets > 0) parts.push(`🎟️${rew.gachaTickets}`);
+    if (rew.rareTickets > 0) parts.push(`🎫${rew.rareTickets}`);
+    if (rew.highProbTickets > 0) parts.push(`🌈${rew.highProbTickets}`);
+    if (rew.stars > 0) parts.push(`🌟${rew.stars}`);
+    $('rmb-earned').textContent = `🎁 予定：${parts.join(' ')}`;
+
+    const ms = getNextMilestone(st.score);
+    $('rmb-next').textContent = `つぎ ${ms.label} まで ${ms.remain}点`;
+    $('rmb-fill').style.width = `${ms.pct}%`;
+
+    // マイルストーン達成＆問題レベルアップのお祝い通知
+    if (rew.highProbTickets > session.announcedHighTk) {
+      session.announcedHighTk = rew.highProbTickets;
+      App.Sound.playMiracleFanfare();
+      showToast(`🌈 ${st.score.toLocaleString()}点突破！ 超高確率スペシャルチケット解放!!`);
+    } else if (rew.rareTickets > session.announcedRareTk) {
+      session.announcedRareTk = rew.rareTickets;
+      App.Sound.playLegendFanfare();
+      showToast(`🎫 ${st.score.toLocaleString()}点突破！ レア確定チケット解放!!`);
+    } else if (rew.gachaTickets > session.announcedGachaTk) {
+      session.announcedGachaTk = rew.gachaTickets;
+      App.Sound.playFanfare();
+      showToast(`🎟️ ${st.score.toLocaleString()}点突破！ 宝箱ガチャチケット解放!!`);
+    } else if (diff.level > session.lastDiffLevel) {
+      session.lastDiffLevel = diff.level;
+      showToast(`🔥 レベルアップ！ もんだいが ${diff.label} になったよ！`);
     }
+    session.lastDiffLevel = Math.max(session.lastDiffLevel, diff.level);
 
     const pct = Math.min(100, Math.round(st.questGauge || 0));
     $('quest-gauge-pct').textContent = `${pct}%`;
@@ -640,24 +691,12 @@ window.PuniBlast = window.PuniBlast || {};
     } else if (st.activeTool === 'laser') {
       $('blast-board-tip').textContent = '⚡ 十字レーザー準備OK！ けしたいタテ・ヨコの交点をタップ！';
     } else {
-      $('blast-board-tip').textContent = '下のブロックをドラッグ（またはタップ→盤面タップ）でおこう！ 🔒カギはタップでも問題に挑戦！';
+      $('blast-board-tip').textContent = 'ゲームオーバーまでスコアを伸ばそう！ 🔒カギはタップでも問題に挑戦！';
     }
   }
 
   function handleBlastStateChange() {
     updateSessionHUD();
-  }
-
-  function checkStageClear() {
-    if (!session || session.ended || !blastGame) return false;
-    const cfg = session.config;
-    if (cfg.mode === 'endless') return false;
-    const st = blastGame.getStats();
-    if (st.linesCleared >= cfg.targetLines && session.questsCorrect >= cfg.targetQuests) {
-      finishSession(true);
-      return true;
-    }
-    return false;
   }
 
   function handleBlastMoveResolved(ev) {
@@ -666,8 +705,6 @@ window.PuniBlast = window.PuniBlast || {};
       session.starsCollected += ev.starsCleared;
     }
     updateSessionHUD();
-
-    if (checkStageClear()) return;
 
     // カギ消去またはゲージ満タンで学習クエスト自動発動！
     if (ev.questTriggered) {
@@ -691,7 +728,6 @@ window.PuniBlast = window.PuniBlast || {};
     if (ev.starsCleared > 0) session.starsCollected += ev.starsCleared;
     updateSessionHUD();
 
-    if (checkStageClear()) return;
     if (ev.locksCleared > 0) {
       setTimeout(() => {
         if (!session || session.ended) return;
@@ -718,8 +754,8 @@ window.PuniBlast = window.PuniBlast || {};
       $('modal-rescue').classList.remove('hidden');
       return;
     }
-    // 終了
-    finishSession(session.config.mode === 'endless');
+    // ゲームオーバーでリザルト＆ごほうび精算！
+    finishSession();
   }
 
   // ================= ✨ 学習クエストモーダル =================
@@ -727,7 +763,8 @@ window.PuniBlast = window.PuniBlast || {};
     if (!session || session.ended || activeQuest) return;
     blastGame.setPaused(true);
 
-    const q = App.Curriculum.pickQuestion(session.config, state, session.recentQuestions);
+    const curScore = blastGame ? blastGame.getStats().score : 0;
+    const q = App.Curriculum.pickQuestion(session.config, state, session.recentQuestions, curScore);
     if (!q) {
       blastGame.setPaused(false);
       return;
@@ -743,7 +780,8 @@ window.PuniBlast = window.PuniBlast || {};
       manual: '💣 アイテムGET クエスト！',
       rescue: '💖 レスキュー復活クエスト！'
     };
-    $('quest-reason-pill').textContent = reasonLabels[reason] || '✨ まなびクエスト！';
+    const diff = q.difficulty || App.Curriculum.getDifficultyInfo(curScore);
+    $('quest-reason-pill').textContent = `${reasonLabels[reason] || '✨ まなびクエスト！'}（${diff.label}）`;
     $('quest-subj-pill').textContent = `${q.subjectInfo.icon} ${q.grade}年 ${q.subjectInfo.name}`;
     $('quest-subj-pill').style.background = q.subjectInfo.bg;
     $('quest-subj-pill').style.color = q.subjectInfo.color;
@@ -862,7 +900,7 @@ window.PuniBlast = window.PuniBlast || {};
         blastGame.rescueClearCenter();
         updateSessionHUD();
       } else {
-        finishSession(session.config.mode === 'endless');
+        finishSession();
       }
       return;
     }
@@ -873,8 +911,6 @@ window.PuniBlast = window.PuniBlast || {};
     }
     updateSessionHUD();
 
-    if (checkStageClear()) return;
-
     if (session.pendingNoMovesAfterQuest) {
       session.pendingNoMovesAfterQuest = false;
       const st = blastGame.getStats();
@@ -884,8 +920,8 @@ window.PuniBlast = window.PuniBlast || {};
     }
   }
 
-  // ================= クリア＆リザルト・報酬計算 =================
-  function finishSession(isCleared) {
+  // ================= ゲームオーバー＆ハイスコア報酬精算 =================
+  function finishSession() {
     if (!session || session.ended) return;
     session.ended = true;
     stopQuestTimer();
@@ -898,48 +934,47 @@ window.PuniBlast = window.PuniBlast || {};
     App.Sound.setBgmTrack('home');
 
     // 記録更新
+    const isNewRecord = st.score > (state.bestScore || 0);
     state.totalLinesCleared = (state.totalLinesCleared || 0) + st.linesCleared;
     if (st.score > (state.bestScore || 0)) state.bestScore = st.score;
-    if (cfg.mode === 'endless' && st.score > (state.bestEndlessScore || 0)) {
-      state.bestEndlessScore = st.score;
-    }
+    if (st.score > (state.bestEndlessScore || 0)) state.bestEndlessScore = st.score;
     if (st.maxCombo > (state.bestCombo || 0)) state.bestCombo = st.maxCombo;
-    if (isCleared) state.totalStagesCleared = (state.totalStagesCleared || 0) + 1;
+    if (st.score >= 500) state.totalStagesCleared = (state.totalStagesCleared || 0) + 1;
 
-    const isEndless = cfg.mode === 'endless';
-    const isNoMiss = isCleared && session.questsWrong === 0 && !session.rescueUsed &&
-      (isEndless ? st.score >= 2200 && session.questsCorrect >= 3 : session.questsCorrect >= cfg.targetQuests);
-
-    // ダイヤ報酬
-    const gemBonus = Math.max(
-      6,
-      Math.round(st.linesCleared * 2 + session.questsCorrect * 3 + (isCleared ? 10 : 0) + (cfg.hard ? 8 : 0) + session.starsCollected * 2)
+    const rew = computeRunRewards(
+      st.score,
+      st.linesCleared,
+      session.questsCorrect,
+      session.questsWrong,
+      session.rescueUsed,
+      cfg,
+      session.starsCollected
     );
-    state.gems = (state.gems || 0) + gemBonus;
 
-    // ブロック報酬
+    state.gems = (state.gems || 0) + rew.gems;
+    state.gachaTickets = (state.gachaTickets || 0) + rew.gachaTickets;
+    state.rareTickets = (state.rareTickets || 0) + rew.rareTickets;
+    state.highProbTickets = (state.highProbTickets || 0) + rew.highProbTickets;
+    if (rew.stars > 0) {
+      state.stars = (state.stars || 0) + rew.stars;
+      state.hardClears = (state.hardClears || 0) + 1;
+    }
+
+    // ブロック報酬（スコアが高いほどたくさんもらえる！）
     const gTheme = cfg.grade === 0 ? null : App.Curriculum.GRADE_THEMES[cfg.grade || 1];
     const mainBlockKey = gTheme ? gTheme.block : 'amethyst';
     const blockPool = ['pink_brick', 'wood', 'flower', 'cake', 'water', 'glass', 'amethyst', 'diamond', 'star_lamp', 'gold'];
     const bonusBlockKey = blockPool[Math.floor(Math.random() * blockPool.length)];
-    const mainQty = isCleared ? 5 : 2;
-    const bonusQty = isCleared ? 3 : 1;
+    const mainQty = Math.max(2, Math.min(12, 2 + Math.floor(st.score / 500)));
+    const bonusQty = Math.max(1, Math.min(8, 1 + Math.floor(st.score / 800)));
     state.blocks[mainBlockKey] = (state.blocks[mainBlockKey] || 0) + mainQty;
     state.blocks[bonusBlockKey] = (state.blocks[bonusBlockKey] || 0) + bonusQty;
 
-    // プレミアムスター🌟（むずかしいチャレンジクリア or エンドレス1,200点以上）
-    let earnedStar = 0;
-    if (cfg.hard && ((isCleared && !isEndless) || (isEndless && st.score >= 1200))) {
-      earnedStar = 1;
-      state.stars = (state.stars || 0) + earnedStar;
-      state.hardClears = (state.hardClears || 0) + 1;
-    }
-
-    // 🏆 ノーミス報酬＆3Dおへや拡張（対象コースのノーミス）
+    // 🏆 ノーミスハイスコア報酬＆3Dおへや拡張
     let earnedTicket = 0;
     let expandedInfo = null;
     let earnedMiracleBlock = false;
-    if (isNoMiss && cfg.eligibleNoMiss) {
+    if (rew.isNoMiss) {
       earnedTicket = 1;
       state.perfectTickets = (state.perfectTickets || 0) + earnedTicket;
       state.perfectClears = (state.perfectClears || 0) + 1;
@@ -950,9 +985,9 @@ window.PuniBlast = window.PuniBlast || {};
       expandedInfo = App.Storage.syncRoomExpansion(state);
     }
 
-    // マイクラ風キャラ・家具アンロック（ステージクリア時に未所持から1つプレゼント！）
+    // マイクラ風キャラ・家具アンロック（700点以上で未所持から1つプレゼント！）
     let unlockedMcItem = null;
-    if (isCleared && App.CraftItems) {
+    if (st.score >= 700 && App.CraftItems) {
       const locked = App.CraftItems.LIST.filter((it) => !(state.ownedMcItems && state.ownedMcItems[it.id]));
       if (locked.length > 0) {
         unlockedMcItem = locked[Math.floor(Math.random() * locked.length)];
@@ -964,26 +999,26 @@ window.PuniBlast = window.PuniBlast || {};
     syncHeader();
 
     // モーダル演出
-    if (isNoMiss && cfg.eligibleNoMiss) {
+    if (rew.highProbTickets > 0 || rew.isNoMiss) {
       App.Sound.playMiracleFanfare();
-      launchConfetti(32);
-    } else if (isCleared) {
+      launchConfetti(34);
+    } else if (rew.rareTickets > 0 || rew.gachaTickets > 0) {
+      App.Sound.playLegendFanfare();
+      launchConfetti(22);
+    } else if (st.score >= 300) {
       App.Sound.playFanfare();
-      launchConfetti(18);
+      launchConfetti(14);
     } else {
       App.Sound.playPop();
     }
 
-    $('result-stars').textContent = isNoMiss ? '⭐⭐⭐' : isCleared ? '⭐⭐' : '⭐';
-    $('result-title').textContent = isEndless
-      ? `♾️ エンドレス記録 ${st.score.toLocaleString()}点！`
-      : isNoMiss
-      ? '🏆 ノーミス パーフェクトクリア！！'
-      : isCleared
-      ? '🎉 ステージ クリア！！'
-      : 'よく がんばったね！✨';
+    const diff = App.Curriculum.getDifficultyInfo(st.score);
+    $('result-stars').textContent = st.score >= 2800 ? '👑⭐⭐⭐👑' : st.score >= 1500 ? '⭐⭐⭐' : st.score >= 700 ? '⭐⭐' : '⭐';
+    $('result-title').textContent = isNewRecord && st.score > 0
+      ? `🎉 ハイスコアこうしん！ ${st.score.toLocaleString()}点！`
+      : `💥 フィニッシュ！ ${st.score.toLocaleString()}点！`;
 
-    $('result-sub').textContent = `スコア ${st.score.toLocaleString()} ／ 消しライン ${st.linesCleared}れつ ／ クエスト ${session.questsCorrect}/${session.questsAnswered} せいかい`;
+    $('result-sub').textContent = `到達 ${diff.label} ／ 消しライン ${st.linesCleared}れつ ／ 最大${st.maxCombo}コンボ ／ クエスト ${session.questsCorrect}/${session.questsAnswered} せいかい`;
 
     const mbDef = App.Craft.BLOCK_TYPES[mainBlockKey] || App.Craft.BLOCK_TYPES.pink_brick;
     const bbDef = App.Craft.BLOCK_TYPES[bonusBlockKey] || App.Craft.BLOCK_TYPES.star_lamp;
@@ -992,27 +1027,42 @@ window.PuniBlast = window.PuniBlast || {};
     if (expandedInfo && expandedInfo.expanded) {
       chips += `<div class="reward-chip reward-expand">🏝️ おへやが ${expandedInfo.newSize}×${expandedInfo.newSize} に広がった！</div>`;
     }
+    if (rew.highProbTickets > 0) {
+      chips += `<div class="reward-chip reward-miracle">🌈 高確率スペシャルチケ +${rew.highProbTickets}</div>`;
+    }
+    if (rew.rareTickets > 0) {
+      chips += `<div class="reward-chip reward-mc">🎫 レア確定チケ(SR以上) +${rew.rareTickets}</div>`;
+    }
+    if (rew.gachaTickets > 0) {
+      chips += `<div class="reward-chip reward-star">🎟️ 宝箱ガチャチケ +${rew.gachaTickets}</div>`;
+    }
     if (earnedTicket > 0) {
       chips += `<div class="reward-chip reward-miracle">🏆 ノーミスチケット +${earnedTicket}</div>`;
     }
     if (earnedMiracleBlock) {
       chips += `<div class="reward-chip reward-miracle">🌈 にじブロック +2 / 💖ハート +1</div>`;
     }
-    if (earnedStar > 0) {
-      chips += `<div class="reward-chip reward-star">🌟 プレミアムスター +${earnedStar}</div>`;
+    if (rew.stars > 0) {
+      chips += `<div class="reward-chip reward-star">🌟 プレミアムスター +${rew.stars}</div>`;
     }
     if (unlockedMcItem) {
       chips += `<div class="reward-chip reward-mc">🐾 おへやキャラ「${escapeHtml(unlockedMcItem.name)}」ゲット！</div>`;
     }
-    chips += `<div class="reward-chip">💎 ダイヤ +${gemBonus}</div>`;
+    chips += `<div class="reward-chip">💎 ダイヤ +${rew.gems}</div>`;
     chips += `<div class="reward-chip">${mbDef.icon} ${mbDef.name} +${mainQty}</div>`;
     chips += `<div class="reward-chip">${bbDef.icon} ${bbDef.name} +${bonusQty}</div>`;
 
     $('reward-box').innerHTML = chips;
 
+    $('result-highprob-gacha-btn').classList.toggle('hidden', (state.highProbTickets || 0) < 1);
+    $('result-rare-gacha-btn').classList.toggle('hidden', (state.rareTickets || 0) < 1);
     $('result-miracle-gacha-btn').classList.toggle('hidden', (state.perfectTickets || 0) < 2);
     $('result-premium-gacha-btn').classList.toggle('hidden', (state.stars || 0) < 2);
-    $('result-gacha-btn').classList.toggle('hidden', (state.gems || 0) < 30);
+    const canNormalGacha = (state.gachaTickets || 0) >= 1 || (state.gems || 0) >= 30;
+    $('result-gacha-btn').classList.toggle('hidden', !canNormalGacha);
+    $('result-gacha-btn').textContent = (state.gachaTickets || 0) >= 1
+      ? `🎟️ 無料チケットで宝箱ガチャ！(${state.gachaTickets}まい)`
+      : '🎁 宝箱ガチャをひく！(💎30)';
     $('modal-result').classList.remove('hidden');
   }
 
@@ -1144,6 +1194,14 @@ window.PuniBlast = window.PuniBlast || {};
 
     $('collection-total-badge').textContent = `ぜんぶで ${totalOwned} / ${App.Squishies.LIST.length} ゲット！`;
     $('collection-tickets').textContent = state.perfectTickets || 0;
+    if ($('collection-gacha-tickets')) $('collection-gacha-tickets').textContent = state.gachaTickets || 0;
+    if ($('collection-rare-tickets')) $('collection-rare-tickets').textContent = state.rareTickets || 0;
+    if ($('collection-high-tickets')) $('collection-high-tickets').textContent = state.highProbTickets || 0;
+    if ($('gacha-pull-btn')) {
+      $('gacha-pull-btn').textContent = (state.gachaTickets || 0) >= 1
+        ? `🎟️1で ひく！(無料)`
+        : '💎30で ひく！';
+    }
     $('collection-count').textContent = `${normalOwned}/${normalList.length}`;
     $('premium-collection-count').textContent = `${premOwned}/${premList.length}`;
     $('miracle-collection-count').textContent = `${mirOwned}/${mirList.length}`;
@@ -1235,12 +1293,30 @@ window.PuniBlast = window.PuniBlast || {};
     currentGachaKind = kind;
     const isPremium = kind === 'premium';
     const isMiracle = kind === 'miracle';
+    const isRare = kind === 'rare';
+    const isHighProb = kind === 'highprob';
 
-    if (isMiracle) {
+    if (isHighProb) {
+      const tk = state.highProbTickets || 0;
+      if (tk < 1) {
+        App.Sound.playWrong();
+        showToast('🌈 高確率スペシャルチケが たりないよ！パズルで 2,800点以上をめざそう🔥');
+        return;
+      }
+      state.highProbTickets = tk - 1;
+    } else if (isRare) {
+      const tk = state.rareTickets || 0;
+      if (tk < 1) {
+        App.Sound.playWrong();
+        showToast('🎫 レア確定チケが たりないよ！パズルで 1,500点以上をめざそう✨');
+        return;
+      }
+      state.rareTickets = tk - 1;
+    } else if (isMiracle) {
       const tickets = state.perfectTickets || 0;
       if (tickets < 2) {
         App.Sound.playWrong();
-        showToast(`🏆 ノーミスチケットが あと ${2 - tickets}まい たりないよ！総合ブラストでノーミスをめざそう🌈`);
+        showToast(`🏆 ノーミスチケットが あと ${2 - tickets}まい たりないよ！総合ブラストで1,200点＆ノーミスをめざそう🌈`);
         return;
       }
       state.perfectTickets = tickets - 2;
@@ -1253,26 +1329,37 @@ window.PuniBlast = window.PuniBlast || {};
       }
       state.stars = stars - 2;
     } else {
-      if (state.gems < 30) {
+      if ((state.gachaTickets || 0) >= 1) {
+        state.gachaTickets -= 1;
+      } else if (state.gems >= 30) {
+        state.gems -= 30;
+      } else {
         App.Sound.playWrong();
-        showToast(`ダイヤが あと ${30 - state.gems}こ たりないよ！ブロックブラストで あつめよう💎`);
+        showToast(`ダイヤが あと ${30 - state.gems}こ たりないよ！パズルで700点だすと無料チケットももらえるよ🎟️`);
         return;
       }
-      state.gems -= 30;
     }
 
     App.Storage.save(state);
     syncHeader();
 
-    $('gacha-modal-card').classList.toggle('premium-modal', isPremium);
-    $('gacha-modal-card').classList.toggle('miracle-modal', isMiracle);
-    $('gacha-chest-title').textContent = isMiracle
+    $('gacha-modal-card').classList.toggle('premium-modal', isPremium || isRare);
+    $('gacha-modal-card').classList.toggle('miracle-modal', isMiracle || isHighProb);
+    $('gacha-chest-title').textContent = isHighProb
+      ? '🌈🎰 超高確率スペシャル宝箱 🎰🌈'
+      : isRare
+      ? '🎫💜 レア確定スペシャル宝箱 ✨'
+      : isMiracle
       ? '🌈✨ 超プレミアム ミラクル宝箱 ✨🌈'
       : isPremium
       ? '👑 プレミアム限定 宝箱 ✨'
       : '✨ ぷにぷに宝箱 ✨';
-    $('voxel-chest').textContent = isMiracle ? '🏆' : isPremium ? '👑' : '🎁';
-    $('gacha-tap-guide').textContent = isMiracle
+    $('voxel-chest').textContent = isHighProb ? '🎰' : isRare ? '🎫' : isMiracle ? '🏆' : isPremium ? '👑' : '🎁';
+    $('gacha-tap-guide').textContent = isHighProb
+      ? '虹色のスペシャル宝箱を タップして あけよう！'
+      : isRare
+      ? 'スーパーレア以上確定の宝箱を タップしよう！'
+      : isMiracle
       ? 'にじいろトロフィー宝箱を タップして あけよう！'
       : isPremium
       ? 'おうかん宝箱を タップして あけよう！'
@@ -1294,7 +1381,13 @@ window.PuniBlast = window.PuniBlast || {};
     setTimeout(() => {
       const isPremium = currentGachaKind === 'premium';
       const isMiracle = currentGachaKind === 'miracle';
-      const won = isMiracle
+      const isRare = currentGachaKind === 'rare';
+      const isHighProb = currentGachaKind === 'highprob';
+      const won = isHighProb
+        ? App.Squishies.rollHighProbSpecialGacha(state.ownedSquishies)
+        : isRare
+        ? App.Squishies.rollRareGuaranteedGacha(state.ownedSquishies)
+        : isMiracle
         ? App.Squishies.rollMiracleGacha(state.ownedSquishies)
         : isPremium
         ? App.Squishies.rollPremiumGacha(state.ownedSquishies)
@@ -1305,10 +1398,16 @@ window.PuniBlast = window.PuniBlast || {};
       state.ownedSquishies[won.id] = (state.ownedSquishies[won.id] || 0) + 1;
 
       let bonusText = 'おへやにも かざれるよ🏠';
-      if (isMiracle) {
+      if (isMiracle || isHighProb) {
         state.blocks.rainbow_block = (state.blocks.rainbow_block || 0) + 3;
         state.blocks.heart_crystal = (state.blocks.heart_crystal || 0) + 2;
         bonusText = 'おまけで 🌈にじブロック+3 & 💖ハートクリスタル+2 も ゲット！';
+      } else if (isRare) {
+        state.blocks.amethyst = (state.blocks.amethyst || 0) + 3;
+        bonusText = isNew
+          ? 'レア確定ボーナス！🔮アメジスト+3 も ゲット！'
+          : 'もっていたよ！おまけで 🔮アメジスト+3 & 💎ダイヤ+2 ゲット！';
+        if (!isNew) state.blocks.diamond = (state.blocks.diamond || 0) + 2;
       } else if (!isNew) {
         state.blocks.diamond = (state.blocks.diamond || 0) + (isPremium ? 4 : 2);
         state.blocks.star_lamp = (state.blocks.star_lamp || 0) + (isPremium ? 4 : 2);
@@ -1323,7 +1422,11 @@ window.PuniBlast = window.PuniBlast || {};
       $('gacha-rarity').style.background = rar.bg;
       $('gacha-rarity').style.color = rar.color;
       $('gacha-new-badge').textContent = isNew
-        ? isMiracle
+        ? isHighProb
+          ? '🌈🎰 超高確率スペシャル 大あたり！！ 🎰🌈'
+          : isRare
+          ? '🎫✨ レア確定 ゲット！！ ✨🎫'
+          : isMiracle
           ? '🌈✨ 超プレミアム ゲット！！ ✨🌈'
           : isPremium
           ? '👑 プレミアム限定 ゲット！ 👑'
@@ -1340,11 +1443,12 @@ window.PuniBlast = window.PuniBlast || {};
 
       $('gacha-chest-phase').classList.add('hidden');
       $('gacha-reveal-phase').classList.remove('hidden');
-      if (isMiracle) {
+      if (isMiracle || isHighProb) {
         App.Sound.playMiracleFanfare();
-        launchConfetti(30);
-      } else if (isPremium) {
+        launchConfetti(32);
+      } else if (isPremium || isRare) {
         App.Sound.playLegendFanfare();
+        launchConfetti(18);
       } else {
         App.Sound.playFanfare();
       }
@@ -1607,9 +1711,22 @@ window.PuniBlast = window.PuniBlast || {};
       switchTab('collection');
       startGachaFlow('miracle');
     });
+    document.querySelectorAll('#home-ticket-wallet .tw-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchTab('collection');
+        startGachaFlow(btn.dataset.gacha || 'normal');
+      });
+    });
 
-    // ゲーム画面ボタン
+    // ゲーム画面「🏁 おわる」ボタン（スコアがあればその分の報酬を受け取って終了！）
     $('game-back-btn').addEventListener('click', () => {
+      if (session && !session.ended && blastGame) {
+        const st = blastGame.getStats();
+        if (st.score > 0 || session.questsAnswered > 0) {
+          finishSession();
+          return;
+        }
+      }
       session = null;
       activeQuest = null;
       switchTab('home');
@@ -1669,10 +1786,20 @@ window.PuniBlast = window.PuniBlast || {};
     });
     $('rescue-giveup-btn').addEventListener('click', () => {
       $('modal-rescue').classList.add('hidden');
-      finishSession(session && session.config.mode === 'endless');
+      finishSession();
     });
 
     // 結果モーダル
+    $('result-highprob-gacha-btn').addEventListener('click', () => {
+      $('modal-result').classList.add('hidden');
+      switchTab('collection');
+      startGachaFlow('highprob');
+    });
+    $('result-rare-gacha-btn').addEventListener('click', () => {
+      $('modal-result').classList.add('hidden');
+      switchTab('collection');
+      startGachaFlow('rare');
+    });
     $('result-miracle-gacha-btn').addEventListener('click', () => {
       $('modal-result').classList.add('hidden');
       switchTab('collection');
@@ -1737,6 +1864,8 @@ window.PuniBlast = window.PuniBlast || {};
 
     // スクイーズずかん & ガチャ
     $('gacha-pull-btn').addEventListener('click', () => startGachaFlow('normal'));
+    $('rare-gacha-pull-btn').addEventListener('click', () => startGachaFlow('rare'));
+    $('highprob-gacha-pull-btn').addEventListener('click', () => startGachaFlow('highprob'));
     $('premium-gacha-pull-btn').addEventListener('click', () => startGachaFlow('premium'));
     $('miracle-gacha-pull-btn').addEventListener('click', () => startGachaFlow('miracle'));
     $('chest-stage').addEventListener('click', openGachaChest);

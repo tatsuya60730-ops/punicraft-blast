@@ -3370,6 +3370,11 @@ button {
   gap: 8px;
 }
 
+#game-back-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .blast-mode-title {
   font-size: 15px;
   font-weight: 900;
@@ -4131,4 +4136,171 @@ button {
 .grade-card-all.active {
   background: linear-gradient(135deg, #FFE2F1, #E8DDFF, #DDF4FF);
   border-color: #EC4899;
+}
+
+/* ================= スペシャルチケット＆スコア報酬マイルストーン ================= */
+.ticket-wallet-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.tw-pill {
+  border: 2px solid #F0D4E8;
+  background: #FFF9FC;
+  border-radius: 12px;
+  padding: 6px 6px;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: transform 0.12s;
+}
+
+.tw-pill:hover { transform: translateY(-1px); }
+.tw-pill strong { font-size: 14px; color: var(--pink); }
+.tw-pill.tw-rare { background: #F5F0FF; border-color: #C4B5FD; }
+.tw-pill.tw-rare strong { color: #7C3AED; }
+.tw-pill.tw-high { background: linear-gradient(135deg, #FFF0F7, #FFF8DC, #EAF7FF); border-color: #F472B6; }
+.tw-pill.tw-high strong { color: #DB2777; }
+
+.reward-milestone-bar {
+  background: linear-gradient(135deg, #FFF7FB, #F5F2FF);
+  border: 1.8px solid #EBD3F0;
+  border-radius: 11px;
+  padding: 6px 10px;
+}
+
+.rmb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 900;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.rmb-earned {
+  color: #5B21B6;
+}
+
+.rmb-next {
+  color: #BE185D;
+}
+
+.rmb-track {
+  height: 8px;
+  background: #EFE3F4;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.rmb-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #F59E0B, #EC4899, #8B5CF6);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+/* 新スペシャルガチャバナー＆ボタン */
+.gacha-banners-special {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.gacha-banners-special .gacha-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  gap: 10px;
+  padding: 16px 14px;
+}
+
+.gacha-banners-special .gacha-banner-info {
+  width: 100%;
+}
+
+.gacha-banners-special .gacha-banner-info h2 {
+  font-size: 16px;
+  margin: 4px 0 6px;
+}
+
+.gacha-banners-special .gacha-banner-info p {
+  font-size: 12.5px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.gacha-banners-special .gacha-banner .btn {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.rare-gacha-banner {
+  background: linear-gradient(135deg, #F5F0FF, #EDE4FF);
+  border-color: #C4B5FD;
+}
+
+.rare-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 900;
+  color: #6D28D9;
+  background: #EDE9FE;
+  border: 1.5px solid #C4B5FD;
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+}
+
+.btn-rare {
+  background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+  color: #FFF;
+  box-shadow: 0 4px 0 #4C1D95;
+}
+
+.highprob-gacha-banner {
+  background: linear-gradient(135deg, #FFF0F7, #FFF7D6, #E5F6FF);
+  border-color: #F472B6;
+}
+
+.highprob-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 900;
+  color: #BE185D;
+  background: #FCE7F3;
+  border: 1.5px solid #F9A8D4;
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+}
+
+.btn-highprob {
+  background: linear-gradient(135deg, #FF5FA2, #F59E0B, #8B5CF6);
+  color: #FFF;
+  box-shadow: 0 4px 0 #9D174D;
+}
+
+@media (max-width: 819px) {
+  .reward-milestone-bar {
+    padding: 4px 8px;
+  }
+  .rmb-top {
+    font-size: 10.5px;
+    margin-bottom: 3px;
+  }
+  .rmb-track {
+    height: 6px;
+  }
 }

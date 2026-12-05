@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css?v=1" />
+  <link rel="stylesheet" href="./css/style.css?v=2" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -86,8 +86,14 @@
               </div>
 
               <div class="blast-quick-guide">
-                <span>🧩 8×8盤面にブロックを置いてタテ・ヨコ1列消そう！</span>
-                <span>✨ ゲージ満タン＆🔒カギ解除で5教科クエスト発動 → 💣ボムGET！</span>
+                <span>🧩 8×8盤面でゲームオーバーまでスコアを伸ばそう！</span>
+                <span>🎁 高スコアほど 💎ダイヤ・🎟️ガチャチケ・🎫レア確定・🌈高確率チケットがザクザク増えるよ！</span>
+              </div>
+
+              <div class="ticket-wallet-strip" id="home-ticket-wallet">
+                <button class="tw-pill" data-gacha="normal" title="宝箱ガチャへ">🎟️ ガチャチケ <strong id="home-gacha-tickets">0</strong></button>
+                <button class="tw-pill tw-rare" data-gacha="rare" title="レア確定ガチャへ">🎫 レア確定 <strong id="home-rare-tickets">0</strong></button>
+                <button class="tw-pill tw-high" data-gacha="highprob" title="高確率スペシャルガチャへ">🌈 高確率 <strong id="home-high-tickets">0</strong></button>
               </div>
 
               <button class="btn btn-pink btn-lg w-full" id="home-gacha-shortcut">
@@ -130,28 +136,39 @@
         <div class="blast-screen-layout">
           <!-- 上部HUD -->
           <div class="blast-topbar">
-            <button class="btn btn-soft btn-sm" id="game-back-btn">← もどる</button>
-            <div class="blast-mode-title" id="game-mode-title">🌱 1年 総合ブラスト</div>
+            <button class="btn btn-soft btn-sm" id="game-back-btn">🏁 おわる</button>
+            <div class="blast-mode-title" id="game-mode-title">🌱 1年 全教科ブラスト</div>
             <div class="blast-score-box">
               <span class="bs-label">SCORE</span>
               <strong id="game-score">0</strong>
             </div>
           </div>
 
-          <!-- ステージ目標＆クエストゲージ -->
+          <!-- スコア報酬プレビュー＆クエストゲージ -->
           <div class="card blast-hud-card">
             <div class="blast-goals-row">
               <div class="blast-goal-pill" id="goal-lines-pill">
                 <span>💥 ライン</span>
-                <strong id="goal-lines-text">0 / 5</strong>
+                <strong id="goal-lines-text">0</strong>
               </div>
               <div class="blast-goal-pill" id="goal-quests-pill">
                 <span>✨ クエスト</span>
-                <strong id="goal-quests-text">0 / 4</strong>
+                <strong id="goal-quests-text">0もん</strong>
               </div>
               <div class="blast-goal-pill combo-goal-pill" id="game-combo-pill">
                 <span>🔥 コンボ</span>
                 <strong id="game-combo-text">0</strong>
+              </div>
+            </div>
+
+            <!-- リアルタイム獲得予定ごほうび＆次のスペシャルチケット進捗 -->
+            <div class="reward-milestone-bar" id="reward-milestone-bar">
+              <div class="rmb-top">
+                <span class="rmb-earned" id="rmb-earned">🎁 予定：💎4</span>
+                <span class="rmb-next" id="rmb-next">つぎ 🎟️ガチャチケ まで 700点</span>
+              </div>
+              <div class="rmb-track">
+                <div class="rmb-fill" id="rmb-fill"></div>
               </div>
             </div>
 
@@ -267,14 +284,34 @@
       <!-- ================= 4. スクイーズずかん & ガチャ画面 ================= -->
       <section class="screen" id="screen-collection">
         <div class="collection-layout">
-          <div class="gacha-banners-grid gacha-banners-3">
+          <div class="gacha-banners-grid gacha-banners-special">
             <div class="card gacha-banner">
               <div class="gacha-banner-art">🎁✨</div>
               <div class="gacha-banner-info">
                 <h2>ぷにぷに 宝箱ガチャ</h2>
-                <p>ダイヤ💎30こで <strong>全930種</strong>の ふつう〜レインボー スクイーズを ゲット！</p>
+                <p><strong>🎟️ガチャチケ1まい</strong>（いま <strong id="collection-gacha-tickets">0</strong>まい）または ダイヤ💎30こで <strong>全930種</strong>をゲット！</p>
               </div>
               <button class="btn btn-pink btn-lg" id="gacha-pull-btn">💎30で ひく！</button>
+            </div>
+
+            <div class="card gacha-banner rare-gacha-banner">
+              <div class="gacha-banner-art">🎫💜</div>
+              <div class="gacha-banner-info">
+                <span class="rare-tag">✨ ハイスコア 1,500点〜 報酬！</span>
+                <h2>レア確定スペシャルガチャ</h2>
+                <p><strong>🎫レア確定チケ1まい</strong>（いま <strong id="collection-rare-tickets">0</strong>まい）で <strong>★★★スーパーレア以上（レインボー含む）100%確定</strong>！</p>
+              </div>
+              <button class="btn btn-rare btn-lg" id="rare-gacha-pull-btn">🎫1で ひく！</button>
+            </div>
+
+            <div class="card gacha-banner highprob-gacha-banner">
+              <div class="gacha-banner-art">🌈🎰</div>
+              <div class="gacha-banner-info">
+                <span class="highprob-tag">🔥 ハイスコア 2,800点〜 報酬！</span>
+                <h2>超高確率スペシャルガチャ</h2>
+                <p><strong>🌈高確率チケ1まい</strong>（いま <strong id="collection-high-tickets">0</strong>まい）で <strong>🌈レインボー40%・👑限定35%・🌈✨超プレミアム25%</strong>！</p>
+              </div>
+              <button class="btn btn-highprob btn-lg" id="highprob-gacha-pull-btn">🌈1で ひく！</button>
             </div>
 
             <div class="card gacha-banner premium-gacha-banner">
@@ -290,9 +327,9 @@
             <div class="card gacha-banner miracle-gacha-banner">
               <div class="gacha-banner-art">🏆🌈</div>
               <div class="gacha-banner-info">
-                <span class="miracle-tag">✨ ノーミスクリア専用！</span>
+                <span class="miracle-tag">✨ ノーミスハイスコア専用！</span>
                 <h2>超プレミアム ミラクルガチャ</h2>
-                <p><strong>全教科総合ブラスト・むずかしいチャレンジ</strong>のノーミスでもらえる <strong>🏆チケット2まい</strong>（いま <strong id="collection-tickets">0</strong>まい）で<strong>超プレミアム20種</strong>！</p>
+                <p>対象コースで1,200点＆ノーミスでもらえる <strong>🏆チケット2まい</strong>（いま <strong id="collection-tickets">0</strong>まい）で<strong>超プレミアム20種</strong>！</p>
               </div>
               <button class="btn btn-miracle btn-lg" id="miracle-gacha-pull-btn">🏆2で ひく！</button>
             </div>
@@ -482,6 +519,8 @@
       <div class="reward-box" id="reward-box"></div>
 
       <div class="result-actions">
+        <button class="btn btn-highprob btn-lg hidden" id="result-highprob-gacha-btn">🌈 超高確率スペシャルガチャをひく！(🌈1)</button>
+        <button class="btn btn-rare btn-lg hidden" id="result-rare-gacha-btn">🎫 レア確定スペシャルガチャをひく！(🎫1)</button>
         <button class="btn btn-miracle btn-lg hidden" id="result-miracle-gacha-btn">🌈 超プレミアムガチャをひく！(🏆2)</button>
         <button class="btn btn-gold btn-lg hidden" id="result-premium-gacha-btn">👑 プレミアムガチャをひく！</button>
         <button class="btn btn-pink btn-lg" id="result-gacha-btn">🎁 ガチャをひく！</button>
@@ -577,7 +616,7 @@
       </div>
 
       <div class="settings-footer" style="justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-        <button class="btn btn-sky btn-sm" id="force-update-btn">🔄 さいしんばんに 更新 (v1)</button>
+        <button class="btn btn-sky btn-sm" id="force-update-btn">🔄 さいしんばんに 更新 (v2)</button>
         <button class="btn btn-danger-soft btn-sm" id="reset-data-btn">データを さいしょからにする</button>
       </div>
     </div>
@@ -587,16 +626,16 @@
   <div class="toast hidden" id="toast"></div>
 
   <!-- スクリプト（file:// でも http:// でもそのまま動く構成） -->
-  <script defer src="./js/curriculum_data.js?v=1"></script>
-  <script defer src="./js/curriculum.js?v=1"></script>
-  <script defer src="./js/craft_items.js?v=1"></script>
-  <script defer src="./js/storage.js?v=1"></script>
-  <script defer src="./js/sound.js?v=1"></script>
-  <script defer src="./js/squishies.js?v=1"></script>
-  <script defer src="./js/squishies_extra.js?v=1"></script>
-  <script defer src="./js/squishies_1000.js?v=1"></script>
-  <script defer src="./js/craft.js?v=1"></script>
-  <script defer src="./js/blast.js?v=1"></script>
-  <script defer src="./js/app.js?v=1"></script>
+  <script defer src="./js/curriculum_data.js?v=2"></script>
+  <script defer src="./js/curriculum.js?v=2"></script>
+  <script defer src="./js/craft_items.js?v=2"></script>
+  <script defer src="./js/storage.js?v=2"></script>
+  <script defer src="./js/sound.js?v=2"></script>
+  <script defer src="./js/squishies.js?v=2"></script>
+  <script defer src="./js/squishies_extra.js?v=2"></script>
+  <script defer src="./js/squishies_1000.js?v=2"></script>
+  <script defer src="./js/craft.js?v=2"></script>
+  <script defer src="./js/blast.js?v=2"></script>
+  <script defer src="./js/app.js?v=2"></script>
 </body>
 </html>

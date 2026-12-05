@@ -551,23 +551,53 @@ window.PuniBlast = window.PuniBlast || {};
     };
   }
 
-  // 条件（学年・教科・単元・にがて優先・全学年ランダム）に合う問題を1問取得
-  function pickQuestion(config, state, recentQuestions = []) {
+  // スコアに応じた難易度レベル（Lv.1〜Lv.5）を計算
+  function getDifficultyInfo(score = 0) {
+    if (score >= 4000) return { level: 5, label: '👑 Lv.5 でんせつ', hard: true, color: '#DB2777', bg: '#FCE7F3' };
+    if (score >= 2500) return { level: 4, label: '🔥 Lv.4 ちょうむず', hard: true, color: '#EA580C', bg: '#FFEDD5' };
+    if (score >= 1400) return { level: 3, label: '⚡ Lv.3 むずかしい', hard: true, color: '#7C3AED', bg: '#EDE9FE' };
+    if (score >= 600)  return { level: 2, label: '🌷 Lv.2 ふつう', hard: false, color: '#0284C7', bg: '#E0F2FE' };
+    return { level: 1, label: '🌱 Lv.1 やさしい', hard: false, color: '#059669', bg: '#D1FAE5' };
+  }
+
+  // 条件（学年・教科・単元・スコア連動難易度）に合う問題を1問取得
+  function pickQuestion(config, state, recentQuestions = [], currentScore = 0) {
     const isAllGrades = config.grade === 0 || config.grade === 'all';
-    const grade = isAllGrades ? 0 : Number(config.grade || 1);
+    const baseGrade = isAllGrades ? 0 : Number(config.grade || 1);
+    const diff = getDifficultyInfo(currentScore);
+    const useHard = !!config.hard || diff.hard;
     let candidateUnits = [];
 
     if (config.unitId) {
       const u = getUnitById(config.unitId);
       if (u) candidateUnits = [u];
     } else if (config.mode === 'rescue') {
-      const weaks = App.Storage.getWeakUnits(state, 10, grade);
+      const weaks = App.Storage.getWeakUnits(state, 10, baseGrade);
       candidateUnits = weaks.map((w) => w.unit);
       if (candidateUnits.length === 0) {
-        candidateUnits = isAllGrades ? getAllUnits() : getUnitsByGrade(grade);
+        candidateUnits = isAllGrades ? getAllUnits() : getUnitsByGrade(baseGrade);
       }
     } else {
-      const baseList = isAllGrades ? getAllUnits() : getUnitsByGrade(grade);
+      let targetGrades = [];
+      if (isAllGrades) {
+        // 全学年モード：スコアが上がるごとに低学年→中学年→高学年へと難しくなる！
+        if (diff.level === 1) targetGrades = [1, 2];
+        else if (diff.level === 2) targetGrades = [2, 3];
+        else if (diff.level === 3) targetGrades = [3, 4, 5];
+        else if (diff.level === 4) targetGrades = [4, 5, 6];
+        else targetGrades = [5, 6];
+      } else {
+        // 学年指定モード：Lv.3以上で1つ上の学年（先取りチャレンジ）、Lv.5で+2学年まで少し混ざる！
+        targetGrades = [baseGrade];
+        if (diff.level >= 3 && baseGrade < 6 && Math.random() < (diff.level >= 4 ? 0.45 : 0.25)) {
+          targetGrades.push(baseGrade + 1);
+        }
+        if (diff.level >= 5 && baseGrade < 5 && Math.random() < 0.25) {
+          targetGrades.push(baseGrade + 2);
+        }
+      }
+
+      const baseList = getAllUnits().filter((u) => targetGrades.includes(u.grade));
       if (config.subject && config.subject !== 'all') {
         candidateUnits = baseList.filter((u) => u.subject === config.subject);
       } else {
@@ -592,13 +622,16 @@ window.PuniBlast = window.PuniBlast || {};
 
     for (let attempt = 0; attempt < 10; attempt++) {
       const chosen = pick(pool);
-      const q = generateQuestionForUnit(chosen.id, { hard: !!config.hard });
+      const q = generateQuestionForUnit(chosen.id, { hard: useHard });
       if (q && !recentQuestions.includes(q.q)) {
+        q.difficulty = diff;
         return q;
       }
     }
     const fallback = pick(candidateUnits);
-    return generateQuestionForUnit(fallback.id, { hard: !!config.hard });
+    const q = generateQuestionForUnit(fallback.id, { hard: useHard });
+    if (q) q.difficulty = diff;
+    return q;
   }
 
   App.Curriculum = {
@@ -607,6 +640,7 @@ window.PuniBlast = window.PuniBlast || {};
     getAllUnits,
     getUnitsByGrade,
     getUnitById,
+    getDifficultyInfo,
     generateQuestionForUnit,
     pickQuestion
   };

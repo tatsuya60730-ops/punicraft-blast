@@ -943,11 +943,39 @@ window.PuniBlast = window.PuniBlast || {};
     return pool[Math.floor(Math.random() * pool.length)];
   }
 
-  // 🌈✨ ノーミスクリア専用 ミラクルガチャ（超プレミアム6種のみ・未所持を優先！）
+  // 🌈✨ ノーミスクリア専用 ミラクルガチャ（超プレミアムのみ・未所持を優先！）
   function rollMiracleGacha(ownedMap) {
     const mir = getMiracleList();
     const unowned = mir.filter((s) => !ownedMap[s.id]);
     const pool = unowned.length > 0 ? unowned : mir;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // 🎫 レア確定スペシャルガチャ（★★★スーパーレア＆🌈レインボーのみ100%確定！）
+  function rollRareGuaranteedGacha(ownedMap) {
+    const highNormal = getNormalList().filter((s) => s.rarity === 'super' || s.rarity === 'rainbow');
+    const unowned = highNormal.filter((s) => !ownedMap[s.id]);
+    const pool = unowned.length > 0 && Math.random() < 0.95 ? unowned : highNormal;
+    // レインボー比率アップ（super: 65 / rainbow: 35 イメージ）
+    const pickRainbow = Math.random() < 0.35;
+    const target = pool.filter((s) => s.rarity === (pickRainbow ? 'rainbow' : 'super'));
+    const finalPool = target.length > 0 ? target : pool;
+    return finalPool[Math.floor(Math.random() * finalPool.length)];
+  }
+
+  // ✨🌈 超高確率スペシャルガチャ（超プレミアム25%・限定35%・レインボー40%！）
+  function rollHighProbSpecialGacha(ownedMap) {
+    const r = Math.random();
+    let baseList;
+    if (r < 0.25) {
+      baseList = getMiracleList();
+    } else if (r < 0.60) {
+      baseList = getPremiumList();
+    } else {
+      baseList = getNormalList().filter((s) => s.rarity === 'rainbow');
+    }
+    const unowned = baseList.filter((s) => !ownedMap[s.id]);
+    const pool = unowned.length > 0 && Math.random() < 0.95 ? unowned : baseList;
     return pool[Math.floor(Math.random() * pool.length)];
   }
 
@@ -1065,6 +1093,8 @@ window.PuniBlast = window.PuniBlast || {};
     rollGacha,
     rollPremiumGacha,
     rollMiracleGacha,
+    rollRareGuaranteedGacha,
+    rollHighProbSpecialGacha,
     attachSquishyPhysics,
     spawnSquishParticles,
     getSquishyImage
