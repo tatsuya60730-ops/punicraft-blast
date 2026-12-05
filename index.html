@@ -199,8 +199,26 @@
               </div>
             </div>
 
-            <!-- 下部操作エリア（おたすけアイテム＋3ピース置き場） -->
+            <!-- 下部操作エリア（盤面のすぐ下に3ピース置き場 → その下におたすけアイテム） -->
             <div class="blast-controls-col">
+              <!-- 3ピース置き場トレイ -->
+              <div class="card blast-tray-card">
+                <div class="blast-tray" id="blast-tray">
+                  <div class="tray-slot" id="tray-slot-0" data-slot="0">
+                    <canvas id="tray-canvas-0" class="tray-canvas"></canvas>
+                    <span class="tray-meta" id="tray-meta-0"></span>
+                  </div>
+                  <div class="tray-slot" id="tray-slot-1" data-slot="1">
+                    <canvas id="tray-canvas-1" class="tray-canvas"></canvas>
+                    <span class="tray-meta" id="tray-meta-1"></span>
+                  </div>
+                  <div class="tray-slot" id="tray-slot-2" data-slot="2">
+                    <canvas id="tray-canvas-2" class="tray-canvas"></canvas>
+                    <span class="tray-meta" id="tray-meta-2"></span>
+                  </div>
+                </div>
+              </div>
+
               <!-- おたすけアイテムバー -->
               <div class="card blast-items-bar">
                 <button class="blast-item-btn" id="item-bomb-btn" title="3×3マスをドカンと消す！">
@@ -218,24 +236,6 @@
                   <span class="bi-name">入れかえ</span>
                   <span class="bi-cnt" id="item-shuffle-cnt">1</span>
                 </button>
-              </div>
-
-              <!-- 3ピース置き場トレイ -->
-              <div class="card blast-tray-card">
-                <div class="blast-tray" id="blast-tray">
-                  <div class="tray-slot" id="tray-slot-0" data-slot="0">
-                    <canvas id="tray-canvas-0" class="tray-canvas"></canvas>
-                    <span class="tray-meta" id="tray-meta-0"></span>
-                  </div>
-                  <div class="tray-slot" id="tray-slot-1" data-slot="1">
-                    <canvas id="tray-canvas-1" class="tray-canvas"></canvas>
-                    <span class="tray-meta" id="tray-meta-1"></span>
-                  </div>
-                  <div class="tray-slot" id="tray-slot-2" data-slot="2">
-                    <canvas id="tray-canvas-2" class="tray-canvas"></canvas>
-                    <span class="tray-meta" id="tray-meta-2"></span>
-                  </div>
-                </div>
               </div>
             </div>
           </div>
@@ -616,7 +616,7 @@
       </div>
 
       <div class="settings-footer" style="justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-        <button class="btn btn-sky btn-sm" id="force-update-btn">🔄 さいしんばんに 更新 (v2)</button>
+        <button class="btn btn-sky btn-sm" id="force-update-btn">🔄 さいしんばんに 更新 (v3)</button>
         <button class="btn btn-danger-soft btn-sm" id="reset-data-btn">データを さいしょからにする</button>
       </div>
     </div>
