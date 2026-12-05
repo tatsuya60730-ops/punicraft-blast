@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FF7EB3" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ぷにクラ ブラスト" />
+  <title>ぷにクラ ブラスト — 小学1〜6年 総合学習ブロックパズル</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css?v=1" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- トップヘッダー -->
+    <header class="topbar" id="topbar">
+      <div class="brand" id="brand-btn" role="button" tabindex="0">
+        <span class="brand-cube" aria-hidden="true">💥</span>
+        <div class="brand-text">
+          <h1>ぷにクラ ブラスト</h1>
+          <span class="brand-sub">小学1〜6年 総合学習パズル</span>
+        </div>
+      </div>
+
+      <!-- PC用タブナビ -->
+      <nav class="desktop-nav" aria-label="メニュー">
+        <button class="nav-pill active" data-tab="home">🎮 あそぶ</button>
+        <button class="nav-pill" data-tab="craft">🏠 おへや</button>
+        <button class="nav-pill" data-tab="collection">🎀 ずかん</button>
+        <button class="nav-pill" data-tab="map">📊 まなびマップ</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="star-pill" id="header-star-btn" title="むずかしい専用 プレミアムガチャ">
+          <span class="star-icon">🌟</span>
+          <span id="star-count">0</span>
+        </button>
+        <button class="gem-pill" id="header-gem-btn" title="ガチャをひく">
+          <span class="gem-icon">💎</span>
+          <span id="gem-count">20</span>
+        </button>
+        <button class="icon-btn" id="bgm-toggle-btn" title="BGMのオン・オフ" aria-label="BGMのオン・オフ">🎵</button>
+        <button class="icon-btn" id="sound-toggle-btn" title="こうかおんのオン・オフ" aria-label="こうかおんのオン・オフ">🔊</button>
+        <button class="icon-btn" id="settings-btn" title="せってい・おうちのひとへ" aria-label="せってい">⚙️</button>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ領域 -->
+    <main class="main-content" id="main-content">
+
+      <!-- ================= 1. ホーム画面 (あそぶ) ================= -->
+      <section class="screen active" id="screen-home">
+        <div class="home-layout">
+          <!-- パートナースクイーズカード -->
+          <div class="card hero-card">
+            <div class="hero-left">
+              <div class="speech-bubble" id="partner-speech">ぷにっと さわってね♡ ブロックを消して 総合がくしゅう！</div>
+              <div class="partner-stage" id="partner-stage">
+                <div class="squishy-wrap" id="partner-squishy" title="おして ぷにぷにしよう！"></div>
+              </div>
+              <div class="partner-hint">👆 タップ・おしっぱなしで ぷにぷに！</div>
+            </div>
+            <div class="hero-right">
+              <div class="hero-stats hero-stats-3">
+                <div class="mini-stat">
+                  <span class="mini-stat-label">マスター単元</span>
+                  <strong id="home-mastered">0 / 54</strong>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-stat-label">ハイスコア</span>
+                  <strong id="home-best-score">0</strong>
+                </div>
+                <button class="mini-stat mini-stat-ticket" id="home-ticket-stat" title="ノーミス専用 ミラクルガチャへ">
+                  <span class="mini-stat-label">🏆 ノーミス</span>
+                  <strong id="home-tickets">0まい</strong>
+                </button>
+              </div>
+
+              <div class="blast-quick-guide">
+                <span>🧩 8×8盤面にブロックを置いてタテ・ヨコ1列消そう！</span>
+                <span>✨ ゲージ満タン＆🔒カギ解除で5教科クエスト発動 → 💣ボムGET！</span>
+              </div>
+
+              <button class="btn btn-pink btn-lg w-full" id="home-gacha-shortcut">
+                🎁 宝箱ガチャをひく <span class="badge-inline">💎30</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 学年えらび (1ねんせい〜6ねんせい) -->
+          <div class="section-block">
+            <div class="section-head">
+              <h2>🎒 がくねんを えらぼう！</h2>
+              <span class="section-sub" id="selected-grade-label">いま：🌱 1ねんせい</span>
+            </div>
+            <div class="grade-grid" id="grade-grid"></div>
+          </div>
+
+          <!-- 教科＆総合ブロックブラストコース -->
+          <div class="section-block">
+            <div class="section-head">
+              <h2 id="play-modes-heading">💥 1ねんせいの ブロックブラスト！</h2>
+              <span class="section-sub">すきな教科で パズル冒険しよう</span>
+            </div>
+            <div class="course-grid" id="play-modes-grid"></div>
+          </div>
+
+          <!-- 🔥 むずかしい チャレンジ（プレミアム🌟＆ノーミス🏆対象） -->
+          <div class="section-block hard-section">
+            <div class="section-head">
+              <h2>🔥 むずかしい チャレンジ</h2>
+              <span class="section-sub hard-sub">🌟 プレミアム限定ガチャ＆🏆ノーミス対象！</span>
+            </div>
+            <div class="hard-grid" id="hard-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. ブロックブラスト パズル画面 ================= -->
+      <section class="screen" id="screen-game">
+        <div class="blast-screen-layout">
+          <!-- 上部HUD -->
+          <div class="blast-topbar">
+            <button class="btn btn-soft btn-sm" id="game-back-btn">← もどる</button>
+            <div class="blast-mode-title" id="game-mode-title">🌱 1年 総合ブラスト</div>
+            <div class="blast-score-box">
+              <span class="bs-label">SCORE</span>
+              <strong id="game-score">0</strong>
+            </div>
+          </div>
+
+          <!-- ステージ目標＆クエストゲージ -->
+          <div class="card blast-hud-card">
+            <div class="blast-goals-row">
+              <div class="blast-goal-pill" id="goal-lines-pill">
+                <span>💥 ライン</span>
+                <strong id="goal-lines-text">0 / 5</strong>
+              </div>
+              <div class="blast-goal-pill" id="goal-quests-pill">
+                <span>✨ クエスト</span>
+                <strong id="goal-quests-text">0 / 4</strong>
+              </div>
+              <div class="blast-goal-pill combo-goal-pill" id="game-combo-pill">
+                <span>🔥 コンボ</span>
+                <strong id="game-combo-text">0</strong>
+              </div>
+            </div>
+
+            <div class="quest-gauge-row">
+              <div class="quest-gauge-wrap">
+                <div class="quest-gauge-label">
+                  <span>✨ まなびゲージ</span>
+                  <span id="quest-gauge-pct">0%</span>
+                </div>
+                <div class="quest-gauge-bar">
+                  <div class="quest-gauge-fill" id="quest-gauge-fill"></div>
+                </div>
+              </div>
+              <button class="btn btn-mint btn-sm quest-now-btn" id="quest-now-btn" title="今すぐ問題を解いてボムをゲット！">
+                ✨ 問題でボムGET
+              </button>
+            </div>
+          </div>
+
+          <!-- メイン8×8盤面＆おたすけバー -->
+          <div class="blast-play-area">
+            <div class="blast-board-card card">
+              <div class="blast-board-wrap" id="blast-board-wrap">
+                <canvas id="blast-board-canvas"></canvas>
+              </div>
+              <div class="blast-board-tip" id="blast-board-tip">
+                下のブロックをドラッグ（またはタップ→盤面タップ）でおこう！ 🔒カギはタップでも問題に挑戦できるよ！
+              </div>
+            </div>
+
+            <!-- 下部操作エリア（おたすけアイテム＋3ピース置き場） -->
+            <div class="blast-controls-col">
+              <!-- おたすけアイテムバー -->
+              <div class="card blast-items-bar">
+                <button class="blast-item-btn" id="item-bomb-btn" title="3×3マスをドカンと消す！">
+                  <span class="bi-ic">💣</span>
+                  <span class="bi-name">3×3ボム</span>
+                  <span class="bi-cnt" id="item-bomb-cnt">1</span>
+                </button>
+                <button class="blast-item-btn" id="item-laser-btn" title="タテ・ヨコ十字を一気に消す！">
+                  <span class="bi-ic">⚡</span>
+                  <span class="bi-name">十字レーザー</span>
+                  <span class="bi-cnt" id="item-laser-cnt">0</span>
+                </button>
+                <button class="blast-item-btn" id="item-shuffle-btn" title="置きやすいピースに入れかえる！">
+                  <span class="bi-ic">🔄</span>
+                  <span class="bi-name">入れかえ</span>
+                  <span class="bi-cnt" id="item-shuffle-cnt">1</span>
+                </button>
+              </div>
+
+              <!-- 3ピース置き場トレイ -->
+              <div class="card blast-tray-card">
+                <div class="blast-tray" id="blast-tray">
+                  <div class="tray-slot" id="tray-slot-0" data-slot="0">
+                    <canvas id="tray-canvas-0" class="tray-canvas"></canvas>
+                    <span class="tray-meta" id="tray-meta-0"></span>
+                  </div>
+                  <div class="tray-slot" id="tray-slot-1" data-slot="1">
+                    <canvas id="tray-canvas-1" class="tray-canvas"></canvas>
+                    <span class="tray-meta" id="tray-meta-1"></span>
+                  </div>
+                  <div class="tray-slot" id="tray-slot-2" data-slot="2">
+                    <canvas id="tray-canvas-2" class="tray-canvas"></canvas>
+                    <span class="tray-meta" id="tray-meta-2"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. 3Dおへやクラフト画面 ================= -->
+      <section class="screen" id="screen-craft">
+        <div class="craft-layout">
+          <div class="craft-stage-panel card">
+            <div class="craft-toolbar">
+              <div class="tool-group">
+                <button class="tool-btn active" data-tool="place">🧱 おく</button>
+                <button class="tool-btn" data-tool="break">⛏️ とる</button>
+                <button class="tool-btn" data-tool="squish">💖 ぷにぷに</button>
+              </div>
+              <div class="tool-actions">
+                <button class="btn btn-soft btn-sm" id="craft-rotate-btn" title="まわす">🔄 まわす</button>
+                <button class="btn btn-mint btn-sm" id="craft-photo-btn" title="しゃしんをほぞん">📸 しゃしん</button>
+                <button class="btn btn-soft btn-sm" id="craft-reset-btn" title="きれいになおす">🧹 なおす</button>
+              </div>
+            </div>
+
+            <div class="room-expand-bar" id="room-expand-bar">
+              <span class="room-size-pill" id="room-size-pill">🏝️ 6×6（Lv.1）</span>
+              <span class="room-expand-text" id="room-expand-text">総合ブラストや むずかしいチャレンジの ノーミスで どんどん広がるよ！</span>
+            </div>
+
+            <div class="craft-canvas-wrap">
+              <canvas id="craft-canvas"></canvas>
+              <div class="craft-tip" id="craft-tip">タップして ブロックや キャラ・スクイーズを おこう！</div>
+            </div>
+          </div>
+
+          <div class="craft-palette-panel card">
+            <div class="palette-tabs palette-tabs-3">
+              <button class="palette-tab active" data-palette="blocks">🧱 ブロック</button>
+              <button class="palette-tab" data-palette="mc">🐾 キャラ</button>
+              <button class="palette-tab" data-palette="squishies">🎀 スクイーズ</button>
+            </div>
+            <div class="palette-grid" id="craft-palette-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. スクイーズずかん & ガチャ画面 ================= -->
+      <section class="screen" id="screen-collection">
+        <div class="collection-layout">
+          <div class="gacha-banners-grid gacha-banners-3">
+            <div class="card gacha-banner">
+              <div class="gacha-banner-art">🎁✨</div>
+              <div class="gacha-banner-info">
+                <h2>ぷにぷに 宝箱ガチャ</h2>
+                <p>ダイヤ💎30こで <strong>全930種</strong>の ふつう〜レインボー スクイーズを ゲット！</p>
+              </div>
+              <button class="btn btn-pink btn-lg" id="gacha-pull-btn">💎30で ひく！</button>
+            </div>
+
+            <div class="card gacha-banner premium-gacha-banner">
+              <div class="gacha-banner-art">👑💎</div>
+              <div class="gacha-banner-info">
+                <span class="premium-tag">🔥 むずかしいチャレンジ 専用！</span>
+                <h2>プレミアム限定ガチャ</h2>
+                <p>むずかしいチャレンジでもらえる ほし🌟2こで <strong>ウーパールーパー</strong>など<strong>限定50種</strong>！</p>
+              </div>
+              <button class="btn btn-gold btn-lg" id="premium-gacha-pull-btn">🌟2で ひく！</button>
+            </div>
+
+            <div class="card gacha-banner miracle-gacha-banner">
+              <div class="gacha-banner-art">🏆🌈</div>
+              <div class="gacha-banner-info">
+                <span class="miracle-tag">✨ ノーミスクリア専用！</span>
+                <h2>超プレミアム ミラクルガチャ</h2>
+                <p><strong>全教科総合ブラスト・むずかしいチャレンジ</strong>のノーミスでもらえる <strong>🏆チケット2まい</strong>（いま <strong id="collection-tickets">0</strong>まい）で<strong>超プレミアム20種</strong>！</p>
+              </div>
+              <button class="btn btn-miracle btn-lg" id="miracle-gacha-pull-btn">🏆2で ひく！</button>
+            </div>
+          </div>
+
+          <div class="collection-controls card">
+            <div class="collection-tier-tabs" id="collection-tier-tabs">
+              <button class="tier-tab active" data-tier="miracle">🌈 超プレミアム <span id="miracle-collection-count">0/20</span></button>
+              <button class="tier-tab" data-tier="premium">👑 むずかしい限定 <span id="premium-collection-count">0/50</span></button>
+              <button class="tier-tab" data-tier="normal">🎀 ふつう <span id="collection-count">2/930</span></button>
+            </div>
+
+            <div class="collection-filter-row" id="collection-filter-bar">
+              <span class="collection-total-badge" id="collection-total-badge">ぜんぶで 2 / 1000 ゲット！</span>
+              <div class="filter-pills">
+                <button class="filter-pill active" data-filter="all">ぜんぶ</button>
+                <button class="filter-pill" data-filter="owned">もってる</button>
+                <button class="filter-pill" data-filter="locked">まだ</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="squishy-grid" id="squishy-grid"></div>
+
+          <div class="pagination-bar hidden" id="collection-pagination">
+            <button class="btn btn-soft btn-sm" id="page-prev-btn">← まえへ</button>
+            <span class="page-info" id="page-info">1 / 31 ページ</span>
+            <button class="btn btn-soft btn-sm" id="page-next-btn">つぎへ →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. できたよ！総合まなびマップ ================= -->
+      <section class="screen" id="screen-map">
+        <div class="map-layout">
+          <div class="card map-main-card">
+            <div class="chart-head">
+              <div>
+                <h2>📊 できたよ！総合まなびマップ（全54単元）</h2>
+                <p class="chart-sub">単元をタップすると ぷにポイント解説・プチ練習・その単元のブロックブラストができるよ！</p>
+              </div>
+              <div class="chart-legend">
+                <span class="leg"><i class="dot lv0"></i>まだ</span>
+                <span class="leg"><i class="dot lv1"></i>れんしゅう</span>
+                <span class="leg"><i class="dot lv2"></i>できた</span>
+                <span class="leg"><i class="dot lv3"></i>キラキラ✨</span>
+              </div>
+            </div>
+
+            <!-- ブラスト自己ベスト帯 -->
+            <div class="blast-record-strip" id="blast-record-strip"></div>
+
+            <!-- 学年タブ -->
+            <div class="dict-grade-tabs" id="map-grade-tabs"></div>
+
+            <!-- 教科フィルター -->
+            <div class="filter-pills map-subj-pills" id="map-subj-pills">
+              <button class="filter-pill active" data-subj="all">🌈 ぜんぶ</button>
+              <button class="filter-pill" data-subj="math">🔢 さんすう</button>
+              <button class="filter-pill" data-subj="japanese">📖 こくご</button>
+              <button class="filter-pill" data-subj="science">🔬 りか・せいかつ</button>
+              <button class="filter-pill" data-subj="social">🌍 しゃかい</button>
+              <button class="filter-pill" data-subj="english">🔤 えいご</button>
+            </div>
+
+            <div class="unit-card-grid" id="map-unit-grid"></div>
+          </div>
+
+          <!-- 選択単元の解説＆プチ練習パネル -->
+          <div class="card unit-inspector" id="unit-inspector">
+            <div class="uinsp-head">
+              <div class="uinsp-icon" id="uinsp-icon">🔟</div>
+              <div>
+                <div class="uinsp-badges" id="uinsp-badges"></div>
+                <h3 id="uinsp-title">10の まとまり</h3>
+              </div>
+            </div>
+
+            <div class="uinsp-tip-box">
+              <div class="uinsp-tip-label">💡 ぷにポイント解説</div>
+              <p id="uinsp-tip"></p>
+            </div>
+
+            <div class="uinsp-actions">
+              <button class="btn btn-pink w-full" id="uinsp-blast-btn">💥 この単元でブロックブラスト！</button>
+              <button class="btn btn-gold w-full" id="uinsp-grade-all-btn">🌈 この学年の全教科でブラスト！</button>
+              <button class="btn btn-sky w-full" id="uinsp-random-blast-btn">🎲 ランダム単元でブラスト！</button>
+              <button class="btn btn-mint w-full" id="uinsp-drill-btn">✏️ いますぐ プチ練習（1問）</button>
+            </div>
+
+            <!-- プチ練習インラインエリア -->
+            <div class="mini-drill-box hidden" id="mini-drill-box">
+              <div class="mini-drill-q-row">
+                <div class="mini-drill-q" id="mini-drill-q"></div>
+                <button class="mini-speak-btn" id="mini-drill-speak-btn">🔊</button>
+              </div>
+              <div class="mini-drill-visual" id="mini-drill-visual"></div>
+              <div class="mini-drill-choices" id="mini-drill-choices"></div>
+              <div class="mini-drill-fb" id="mini-drill-fb"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- スマホ用ボトムナビゲーション -->
+    <nav class="bottom-nav" id="bottom-nav" aria-label="スマホメニュー">
+      <button class="bnav-btn active" data-tab="home">
+        <span class="bnav-ic">🎮</span>
+        <span class="bnav-lb">あそぶ</span>
+      </button>
+      <button class="bnav-btn" data-tab="craft">
+        <span class="bnav-ic">🏠</span>
+        <span class="bnav-lb">おへや</span>
+      </button>
+      <button class="bnav-btn" data-tab="collection">
+        <span class="bnav-ic">🎀</span>
+        <span class="bnav-lb">ずかん</span>
+      </button>
+      <button class="bnav-btn" data-tab="map">
+        <span class="bnav-ic">📊</span>
+        <span class="bnav-lb">まなび</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ドラッグ中ピース描画用フルスクリーンオーバーレイ -->
+  <canvas id="blast-drag-canvas" class="blast-drag-overlay"></canvas>
+
+  <!-- ================= モーダル群 ================= -->
+
+  <!-- ✨ 学習クエストモーダル（パズル中に発動！） -->
+  <div class="modal-backdrop hidden" id="modal-quest">
+    <div class="modal-card quest-modal" id="quest-modal-card">
+      <div class="quest-modal-top">
+        <span class="quest-reason-pill" id="quest-reason-pill">✨ まなびクエスト！</span>
+        <span class="quest-subj-pill" id="quest-subj-pill">🔢 1年 さんすう</span>
+      </div>
+
+      <!-- スピードモード用タイマー -->
+      <div class="quiz-timer-wrap hidden" id="quest-timer-wrap">
+        <div class="quiz-timer-bar">
+          <div class="quiz-timer-fill" id="quest-timer-fill"></div>
+        </div>
+        <span class="quiz-timer-text" id="quest-timer-text">⏱️ 12びょう</span>
+      </div>
+
+      <div class="quest-unit-name" id="quest-unit-name">🔟 10の まとまり</div>
+
+      <div class="quest-visual-wrap hidden" id="quest-visual-wrap"></div>
+
+      <div class="quest-question-box">
+        <div class="quest-question-text" id="quest-question-text">3 ＋ 7 ＝ ？</div>
+        <button class="mini-speak-btn" id="quest-speak-btn" title="こえできく">🔊 きく</button>
+      </div>
+
+      <div class="quest-choices-grid" id="quest-choices-grid"></div>
+
+      <div class="quest-feedback hidden" id="quest-feedback"></div>
+
+      <div class="quest-continue-row hidden" id="quest-continue-row">
+        <button class="btn btn-pink btn-lg w-full" id="quest-continue-btn">💥 パズルにもどる！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 💖 レスキュー復活モーダル（盤面が置けなくなったときの1回救済） -->
+  <div class="modal-backdrop hidden" id="modal-rescue">
+    <div class="modal-card rescue-modal">
+      <div class="rescue-art">💖💣✨</div>
+      <h2>ピンチ！ おける場所が ないよ！</h2>
+      <p id="rescue-desc">学習クエストに 1もん正解すると、真ん中をドカンと消して <strong>レスキュー復活</strong> できるよ！</p>
+      <div class="result-actions">
+        <button class="btn btn-pink btn-lg" id="rescue-accept-btn">✨ クエストで復活する！</button>
+        <button class="btn btn-soft" id="rescue-giveup-btn">ここで けっかをみる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- クリア / 結果モーダル -->
+  <div class="modal-backdrop hidden" id="modal-result">
+    <div class="modal-card result-modal">
+      <div class="result-stars" id="result-stars">⭐⭐⭐</div>
+      <h2 class="result-title" id="result-title">すごい！ ステージクリア！</h2>
+      <p class="result-sub" id="result-sub">スコア 1,240 ／ 5ライン消去 ／ クエスト 4/4 正解！</p>
+
+      <div class="reward-box" id="reward-box"></div>
+
+      <div class="result-actions">
+        <button class="btn btn-miracle btn-lg hidden" id="result-miracle-gacha-btn">🌈 超プレミアムガチャをひく！(🏆2)</button>
+        <button class="btn btn-gold btn-lg hidden" id="result-premium-gacha-btn">👑 プレミアムガチャをひく！</button>
+        <button class="btn btn-pink btn-lg" id="result-gacha-btn">🎁 ガチャをひく！</button>
+        <button class="btn btn-mint" id="result-retry-btn">🔄 もういっかい</button>
+        <button class="btn btn-sky" id="result-craft-btn">🏠 おへやをかざる</button>
+        <button class="btn btn-soft" id="result-home-btn">🎮 もどる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ガチャ演出＆獲得モーダル -->
+  <div class="modal-backdrop hidden" id="modal-gacha">
+    <div class="modal-card gacha-modal" id="gacha-modal-card">
+      <div id="gacha-chest-phase">
+        <h2 id="gacha-chest-title">✨ ぷにぷに宝箱 ✨</h2>
+        <div class="chest-stage" id="chest-stage">
+          <div class="voxel-chest" id="voxel-chest">🎁</div>
+        </div>
+        <p class="gacha-tap-guide" id="gacha-tap-guide">たからばこを タップして あけよう！</p>
+      </div>
+
+      <div id="gacha-reveal-phase" class="hidden">
+        <div class="rarity-pill" id="gacha-rarity">★★★ スーパーレア</div>
+        <h2 id="gacha-new-badge">✨ NEW スクイーズ ゲット！ ✨</h2>
+        <div class="gacha-squishy-stage">
+          <div class="squishy-wrap large" id="gacha-squishy-preview"></div>
+        </div>
+        <div class="gacha-sq-name" id="gacha-sq-name">ダイヤブロックぷに</div>
+        <div class="gacha-sq-feel" id="gacha-sq-feel">ひんやり・ぷるぷに</div>
+        <div class="gacha-bonus-note" id="gacha-bonus-note"></div>
+        <div class="modal-btn-row">
+          <button class="btn btn-pink" id="gacha-set-partner-btn">⭐ パートナーにする</button>
+          <button class="btn btn-soft" id="gacha-close-btn">とじる</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- スクイーズ詳細（ぷにぷに遊び）モーダル -->
+  <div class="modal-backdrop hidden" id="modal-squishy">
+    <div class="modal-card squishy-detail-modal">
+      <button class="modal-close-x" id="squishy-modal-close" aria-label="とじる">✕</button>
+      <div class="rarity-pill" id="detail-rarity"></div>
+      <h2 id="detail-name">いちごショートぷに</h2>
+      <div class="speech-bubble" id="detail-speech">ぷにっ♡ あま〜い！</div>
+      <div class="detail-squishy-stage">
+        <div class="squishy-wrap large" id="detail-squishy-wrap"></div>
+      </div>
+      <p class="detail-feel" id="detail-feel">さわってみよう！ ぷにぷに・もちもち</p>
+      <div class="modal-btn-row">
+        <button class="btn btn-pink" id="detail-partner-btn">⭐ ホームにかざる</button>
+        <button class="btn btn-mint" id="detail-room-btn">🏠 おへやにおく</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 設定・おうちのひとへモーダル -->
+  <div class="modal-backdrop hidden" id="modal-settings">
+    <div class="modal-card settings-modal">
+      <button class="modal-close-x" id="settings-close-btn" aria-label="とじる">✕</button>
+      <h2>⚙️ せってい・おうちのひとへ</h2>
+
+      <div class="settings-list">
+        <label class="setting-row">
+          <span>🎵 BGM（おんがく）</span>
+          <input type="checkbox" id="set-bgm" checked />
+        </label>
+        <label class="setting-row">
+          <span>🔊 こうかおん（ぷにぷに・ブラスト音）</span>
+          <input type="checkbox" id="set-sound" checked />
+        </label>
+        <label class="setting-row">
+          <span>🗣️ もんだいの こえで よみあげ</span>
+          <input type="checkbox" id="set-voice" />
+        </label>
+        <label class="setting-row">
+          <span>✨ 消えるラインの キラキラ予告ガイド</span>
+          <input type="checkbox" id="set-cell-hint" checked />
+        </label>
+      </div>
+
+      <div class="parent-report">
+        <h3>📈 がくしゅう きろく（保護者向け）</h3>
+        <div class="report-grid" id="parent-report-grid"></div>
+        <div class="parent-sub-label">教科べつ せいかい率：</div>
+        <div class="grade-progress-report" id="parent-subject-report"></div>
+        <div class="parent-sub-label" style="margin-top:8px;">学年べつ 単元マスター：</div>
+        <div class="grade-progress-report" id="parent-grade-report"></div>
+        <div class="weak-list-wrap">
+          <div class="weak-list-label">にがてな単元（タップで復習）：</div>
+          <div class="weak-chips" id="parent-weak-chips"></div>
+        </div>
+      </div>
+
+      <div class="settings-footer" style="justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <button class="btn btn-sky btn-sm" id="force-update-btn">🔄 さいしんばんに 更新 (v1)</button>
+        <button class="btn btn-danger-soft btn-sm" id="reset-data-btn">データを さいしょからにする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div class="toast hidden" id="toast"></div>
+
+  <!-- スクリプト（file:// でも http:// でもそのまま動く構成） -->
+  <script defer src="./js/curriculum_data.js?v=1"></script>
+  <script defer src="./js/curriculum.js?v=1"></script>
+  <script defer src="./js/craft_items.js?v=1"></script>
+  <script defer src="./js/storage.js?v=1"></script>
+  <script defer src="./js/sound.js?v=1"></script>
+  <script defer src="./js/squishies.js?v=1"></script>
+  <script defer src="./js/squishies_extra.js?v=1"></script>
+  <script defer src="./js/squishies_1000.js?v=1"></script>
+  <script defer src="./js/craft.js?v=1"></script>
+  <script defer src="./js/blast.js?v=1"></script>
+  <script defer src="./js/app.js?v=1"></script>
+</body>
+</html>
